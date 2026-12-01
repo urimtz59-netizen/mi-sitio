@@ -4,11 +4,21 @@
     padding: 0;
 }
 
+:root {
+    --rojo: #8b1e2d;
+    --rojo-oscuro: #6e1623;
+    --rosa: #c48a86;
+    --crema: #f4f0e6;
+    --dorado: #c9a24b;
+}
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    /* Fondo de rayas navideñas */
+    background: repeating-linear-gradient(90deg, var(--rojo) 0 28px, var(--rosa) 28px 56px);
+    background-attachment: fixed;
     min-height: 100vh;
-    color: #333;
+    color: #3b2a2a;
     line-height: 1.6;
 }
 
@@ -22,6 +32,7 @@ header {
     text-align: center;
     color: white;
     margin-bottom: 40px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.55);
 }
 
 header h1 {
@@ -31,26 +42,27 @@ header h1 {
 
 header p {
     font-size: 1.2rem;
-    opacity: 0.9;
 }
 
+/* Tarjeta tipo papel */
 .video-contenedor {
-    background: white;
-    border-radius: 12px;
+    background: var(--crema);
+    border: 3px solid var(--dorado);
+    border-radius: 6px;
     padding: 25px;
     margin-bottom: 30px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     text-align: center;
 }
 
 .video-contenedor h2 {
     margin-bottom: 20px;
-    color: #4a4a4a;
+    color: var(--rojo);
 }
 
 .video-contenedor iframe {
     max-width: 100%;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .enlace-carta, .volver {
@@ -60,51 +72,76 @@ header p {
 
 .boton {
     display: inline-block;
-    background: #667eea;
-    color: white;
+    background: var(--rojo);
+    color: #fff;
     padding: 14px 32px;
     border-radius: 50px;
+    border: 2px solid var(--dorado);
     text-decoration: none;
     font-weight: 600;
     font-size: 1.1rem;
     transition: transform 0.3s ease, background 0.3s ease;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
 }
 
 .boton:hover {
-    background: #5568d3;
+    background: var(--rojo-oscuro);
     transform: translateY(-3px);
 }
 
-/* Estilo de la carta */
+/* ====== CARTA con el diseño navideño ====== */
+.carta {
+    max-width: 520px;
+}
+
+.carta-papel {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.carta-papel img {
+    display: block;
+    width: 100%;
+}
+
+.carta-medio {
+    background-image: url('img/carta-medio.jpg');
+    background-size: 100% auto;
+    background-repeat: repeat-y;
+    padding: 0 12%;
+}
+
 .carta-contenido {
-    background: white;
-    border-radius: 12px;
-    padding: 40px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-    background-image: linear-gradient(to bottom, #fefefe, #f9f9f9);
+    color: #4a2b2b;
+}
+
+.carta-contenido h1 {
+    text-align: center;
+    color: var(--rojo);
+    font-size: 1.8rem;
+    margin-bottom: 20px;
 }
 
 .fecha {
     text-align: right;
-    color: #777;
-    margin-bottom: 30px;
+    color: #7a5a5a;
+    margin-bottom: 20px;
     font-style: italic;
+    font-size: 0.95rem;
 }
 
 .saludo {
-    font-size: 1.2rem;
-    margin-bottom: 25px;
+    font-size: 1.15rem;
+    margin-bottom: 18px;
 }
 
 .carta-contenido p {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     font-size: 1.05rem;
     text-align: justify;
 }
 
 .despedida {
-    margin-top: 40px;
+    margin-top: 28px;
 }
 
 .firma {
@@ -118,15 +155,18 @@ footer {
     color: white;
     padding: 20px;
     font-size: 0.9rem;
-    opacity: 0.8;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.55);
 }
 
 /* Responsivo para celular */
 @media (max-width: 600px) {
-    .carta-contenido {
-        padding: 25px;
-    }
     header h1 {
         font-size: 1.8rem;
+    }
+    .carta-contenido h1 {
+        font-size: 1.4rem;
+    }
+    .carta-contenido p {
+        font-size: 0.95rem;
     }
 }
