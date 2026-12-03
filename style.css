@@ -236,3 +236,81 @@ footer {
     object-fit: cover;
     z-index: -1;
 }
+
+/* ====== LLUVIA DE CORAZONES BLANCOS ====== */
+#lluvia {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 50;
+}
+
+.lluvia-corazon {
+    position: absolute;
+    top: -60px;
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 18px rgba(255, 220, 230, 0.6);
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    padding: 8px;               /* área de toque más grande */
+    animation-name: caer;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+.lluvia-corazon span {
+    display: block;
+    animation: vaiven ease-in-out infinite alternate;
+}
+
+@keyframes caer {
+    from { transform: translateY(0); }
+    to   { transform: translateY(115vh); }
+}
+
+@keyframes vaiven {
+    from { transform: translateX(-14px) rotate(-12deg); }
+    to   { transform: translateX(14px) rotate(12deg); }
+}
+
+/* "Te amo" que aparece al tocar un corazón */
+.te-amo {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-size: 3rem;
+    white-space: nowrap;
+    color: #fff;
+    text-shadow: 0 0 10px #ff9fb5, 0 0 22px #ff5c85, 0 2px 8px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    animation: te-amo-sube 2.3s ease-out forwards;
+}
+
+@keyframes te-amo-sube {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    18%  { opacity: 1; transform: translate(-50%, -80%) scale(1.35); }
+    35%  { transform: translate(-50%, -95%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -260%) scale(1.1); }
+}
+
+/* Corazoncitos que salen disparados */
+.mini-corazon {
+    position: absolute;
+    color: #fff;
+    font-size: 16px;
+    text-shadow: 0 0 8px rgba(255, 180, 200, 0.9);
+    pointer-events: none;
+    animation: disparo 1s ease-out forwards;
+}
+
+@keyframes disparo {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    to   { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); }
+}
+
+@media (max-width: 600px) {
+    .te-amo { font-size: 2.4rem; }
+}
