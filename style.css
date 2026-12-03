@@ -14,8 +14,11 @@
 
 body {
     font-family: Georgia, 'Times New Roman', serif;
-    /* Fondo de rayas navideñas */
-    background: repeating-linear-gradient(90deg, var(--rojo) 0 28px, var(--rosa) 28px 56px);
+    /* Fondo de copos de nieve dorados */
+    background-color: #1a0408;
+    background-image: url('img/fondo.jpg');
+    background-size: cover;
+    background-position: center;
     background-attachment: fixed;
     min-height: 100vh;
     color: #3b2a2a;
@@ -169,4 +172,52 @@ footer {
     .carta-contenido p {
         font-size: 0.95rem;
     }
+}
+
+
+/* ====== DEDICATORIA (inicio) ====== */
+.dedicatoria {
+    text-align: center;
+    margin: 20px 0 45px;
+    padding: 0 10px;
+    animation: aparecer 2.2s ease both;
+}
+
+.dedicatoria .titulo {
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-size: 4rem;
+    line-height: 1.15;
+    color: #f6d98a;
+    text-shadow: 0 0 12px rgba(255, 200, 90, 0.55), 0 3px 8px rgba(0, 0, 0, 0.9);
+    margin-bottom: 18px;
+}
+
+.dedicatoria .texto {
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-size: 2.2rem;
+    line-height: 1.5;
+    color: #fff4d6;
+    text-shadow: 0 0 10px rgba(255, 200, 90, 0.4), 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.dedicatoria .corazon {
+    display: block;
+    font-size: 2rem;
+    margin-top: 14px;
+    animation: latido 1.6s ease-in-out infinite;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.25); }
+}
+
+@media (max-width: 600px) {
+    .dedicatoria .titulo { font-size: 2.8rem; }
+    .dedicatoria .texto  { font-size: 1.7rem; }
 }
