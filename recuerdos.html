@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros recuerdos ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-recuerdos">
+
+    <nav class="menu">
+        <a href="index.html">🏠 Inicio</a>
+        <a href="carta.html">💌 Carta</a>
+        <a href="recuerdos.html" class="activo">📸 Recuerdos</a>
+    </nav>
+
+    <div class="luces" id="luces"></div>
+
+    <main class="escenario" id="escenario">
+        <button id="corazon" class="corazon-inicio" aria-label="Abrir nuestros recuerdos">♥</button>
+        <p class="pista" id="pista">Toca el corazón</p>
+
+        <div id="collage" class="collage"></div>
+
+        <div class="final" id="final">
+            <p class="frase" id="frase">Vas a seguir llenando de recuerdos bonitos toda mi vida</p>
+            <h1 class="feliz" id="feliz">Feliz Navidad 🎄</h1>
+            <button id="repetir" class="boton-repetir">↺ Ver otra vez</button>
+        </div>
+    </main>
+
+    <button id="sonido" class="sonido" hidden aria-label="Activar o quitar sonido">🔊</button>
+    <div id="yt-audio" class="yt-audio"></div>
+
+    <script src="js/recuerdos.js"></script>
+</body>
+</html>
