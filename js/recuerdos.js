@@ -3,7 +3,8 @@
     var FOTOS = [];
     for (var n = 1; n <= 15; n++) FOTOS.push('img/recuerdos/foto' + (n < 10 ? '0' : '') + n + '.jpg');
 
-    var VIDEO_YT = 'Ql0S2GPVXKI';     // Mr. Magic (audio de YouTube)
+    var MUSICA_YT = ['iuwmrSlCvIY', 'ddodUzW-1Tc', 'xVdKwogsXyE', 'QMxEDnFInJ0', 'kszQ_pb1lU8'];   // música instrumental de navidad (respaldos por si alguno no carga)
+    var musicaActual = 0;
     var INTERVALO = 1000;              // 1 foto cada 1 segundo
 
     var escenario = document.getElementById('escenario');
@@ -65,8 +66,8 @@
     for (var s = 0; s < 18; s++) setTimeout(copo, s * 250);
     setInterval(copo, 450);
 
-    // ---------- Música: Mr. Magic ----------
-    var audioLocal = new Audio('audio/mr-magic.mp3');
+    // ---------- Música: instrumental de navidad ----------
+    var audioLocal = new Audio('audio/musica-navidad.mp3');
     audioLocal.loop = true;
     var ytPlayer = null, ytListo = false, usandoYT = false;
 
@@ -77,9 +78,21 @@
     }
     window.onYouTubeIframeAPIReady = function () {
         ytPlayer = new YT.Player('yt-audio', {
-            width: '200', height: '200', videoId: VIDEO_YT,
-            playerVars: { controls: 0, loop: 1, playlist: VIDEO_YT, playsinline: 1 },
-            events: { onReady: function () { ytListo = true; if (usandoYT) ytPlayer.playVideo(); } }
+            width: '200', height: '200', videoId: MUSICA_YT[0],
+            playerVars: { controls: 0, playsinline: 1 },
+            events: {
+                onReady: function () { ytListo = true; if (usandoYT) ytPlayer.playVideo(); },
+                onError: function () {
+                    musicaActual++;
+                    if (musicaActual < MUSICA_YT.length) {
+                        ytPlayer.loadVideoById({ videoId: MUSICA_YT[musicaActual] });
+                    }
+                },
+                onStateChange: function (e) {
+                    // repetir la canción cuando termine
+                    if (e.data === 0) ytPlayer.playVideo();
+                }
+            }
         });
     };
     cargarYT();
@@ -102,26 +115,68 @@
         btnSonido.textContent = silenciado ? '🔇' : '🔊';
     });
 
-    // ---------- Collage ----------
-    function posiciones(n) {
-        var W = escenario.clientWidth, H = escenario.clientHeight;
-        var cols = H > W ? 3 : 5;
-        var rows = Math.ceil(n / cols);
-        var cw = W / cols, ch = H / rows;
-        var w = Math.min(cw * 1.2, (ch * 1.18) / 1.2);
-        var celdas = [];
-        for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) celdas.push([c, r]);
-        mezclar(celdas);
-        var res = [];
-        for (var i = 0; i < n; i++) {
-            var cel = celdas[i];
-            var x = cel[0] * cw + cw / 2 - w / 2 + rand(-0.1, 0.1) * cw;
-            var y = cel[1] * ch + ch / 2 - (w * 1.2) / 2 + rand(-0.1, 0.1) * ch;
-            x = Math.max(2, Math.min(W - w - 2, x));
-            y = Math.max(2, Math.min(H - w * 1.2 - 2, y));
-            res.push({ x: x, y: y, w: w, rot: rand(-10, 10) });
+    // ---------- Collage en mosaico ----------
+    var imagenes = [];           // imágenes ya cargadas (para saber su forma)
+    function precargar() {
+        return Promise.all(FOTOS.map(function (src) {
+            return new Promise(function (res) {
+                var im = new Image();
+                im.onload = function () { res(im); };
+                im.onerror = function () { res(null); };
+                im.src = src;
+            });
+        })).then(function (lista) { imagenes = lista; });
+    }
+    var listas = precargar();
+
+    // Reparte las fotos en filas (en orden) para que el mosaico llene todo el espacio
+    function calcularMosaico(W, H, GAP) {
+        var asp = imagenes.map(function (im) { return im ? im.naturalWidth / im.naturalHeight : 1; });
+        var n = asp.length, total = asp.reduce(function (a, b) { return a + b; }, 0);
+        var mejor = null;
+
+        for (var R = 2; R <= 7; R++) {
+            var T = total / R;
+            // programación dinámica: partir en R grupos seguidos con sumas parecidas
+            var INF = 1e12, costo = [], corte = [];
+            for (var r = 0; r <= R; r++) { costo.push(new Array(n + 1).fill(INF)); corte.push(new Array(n + 1).fill(0)); }
+            costo[0][0] = 0;
+            for (var r2 = 1; r2 <= R; r2++) {
+                for (var j = r2; j <= n; j++) {
+                    for (var i = r2 - 1; i < j; i++) {
+                        var s = 0; for (var k = i; k < j; k++) s += asp[k];
+                        var c = costo[r2 - 1][i] + (s - T) * (s - T);
+                        if (c < costo[r2][j]) { costo[r2][j] = c; corte[r2][j] = i; }
+                    }
+                }
+            }
+            var filas = [], fin = n;
+            for (var r3 = R; r3 >= 1; r3--) { var ini = corte[r3][fin]; filas.unshift([ini, fin]); fin = ini; }
+
+            var alturas = filas.map(function (f) {
+                var s = 0; for (var k = f[0]; k < f[1]; k++) s += asp[k];
+                return (W - (f[1] - f[0] - 1) * GAP) / s;
+            });
+            var suma = alturas.reduce(function (a, b) { return a + b; }, 0) + (R - 1) * GAP;
+            var desvio = Math.abs(suma - H) / H;
+            if (!mejor || desvio < mejor.desvio) mejor = { filas: filas, alturas: alturas, desvio: desvio, suma: suma, R: R };
         }
-        return res;
+
+        // ajustar las alturas para que el mosaico llene exactamente el alto disponible
+        var libre = H - (mejor.R - 1) * GAP;
+        var natural = mejor.alturas.reduce(function (a, b) { return a + b; }, 0);
+        var factor = libre / natural;
+        var celdas = [], y = 0;
+        mejor.filas.forEach(function (f, fi) {
+            var hNat = mejor.alturas[fi], hFila = hNat * factor, x = 0;
+            for (var k = f[0]; k < f[1]; k++) {
+                var w = asp[k] * hNat;
+                celdas[k] = { x: x, y: y, w: w, h: hFila };
+                x += w + GAP;
+            }
+            y += hFila + GAP;
+        });
+        return celdas;
     }
 
     function chispas(x, y) {
@@ -141,24 +196,19 @@
         }
     }
 
-    function ponerFoto(i, pos) {
+    function ponerFoto(i, cel) {
         var f = document.createElement('div');
         f.className = 'foto';
-        f.style.left = pos.x + 'px';
-        f.style.top = pos.y + 'px';
-        f.style.width = pos.w + 'px';
-        f.style.fontSize = pos.w + 'px';
-        f.style.setProperty('--rot', pos.rot + 'deg');
-        f.style.zIndex = i + 1;
+        f.style.left = cel.x + 'px';
+        f.style.top = cel.y + 'px';
+        f.style.width = cel.w + 'px';
+        f.style.height = cel.h + 'px';
         var img = document.createElement('img');
         img.src = FOTOS[i];
         img.alt = '';
-        var cinta = document.createElement('span');
-        cinta.className = 'cinta';
         f.appendChild(img);
-        f.appendChild(cinta);
         collage.appendChild(f);
-        chispas(pos.x + pos.w / 2, pos.y + pos.w * 0.6);
+        chispas(cel.x + cel.w / 2, cel.y + cel.h / 2);
     }
 
     // ---------- Final ----------
@@ -210,12 +260,20 @@
         pista.classList.add('oculta');
         iniciarMusica();
 
-        var pos = posiciones(FOTOS.length);
-        var inicio = 900;
-        FOTOS.forEach(function (_, i) {
-            later(function () { ponerFoto(i, pos[i]); }, inicio + i * INTERVALO);
+        listas.then(function () {
+            if (!iniciado) return;
+            var W = collage.clientWidth, H = collage.clientHeight;
+            var celdas = calcularMosaico(W, H, 3);
+            var orden = [];
+            for (var i = 0; i < FOTOS.length; i++) orden.push(i);
+            mezclar(orden);                       // aparecen en lugares al azar del mosaico
+
+            var inicio = 900;
+            orden.forEach(function (idx, paso) {
+                later(function () { ponerFoto(idx, celdas[idx]); }, inicio + paso * INTERVALO);
+            });
+            later(mostrarFinal, inicio + FOTOS.length * INTERVALO + 2000);
         });
-        later(mostrarFinal, inicio + FOTOS.length * INTERVALO + 2000);
     }
 
     corazon.addEventListener('click', empezar);
