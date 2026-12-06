@@ -3,7 +3,7 @@
     var FOTOS = [];
     for (var n = 1; n <= 15; n++) FOTOS.push('img/recuerdos/foto' + (n < 10 ? '0' : '') + n + '.jpg');
 
-    var MUSICA_YT = ['iuwmrSlCvIY', 'ddodUzW-1Tc', 'xVdKwogsXyE', 'QMxEDnFInJ0', 'kszQ_pb1lU8'];   // música instrumental de navidad (respaldos por si alguno no carga)
+    var MUSICA_YT = ['3dZczoNnFWI', 'zf2k9_Nnm7w', 'eBMNeqOlGUs', 'G28ewc9REtE', 'KnBWDB524Tk'];   // Mrs Magic - Strawberry Guy (respaldos por si alguno no carga)
     var musicaActual = 0;
     var INTERVALO = 1000;              // 1 foto cada 1 segundo
 
@@ -66,8 +66,8 @@
     for (var s = 0; s < 18; s++) setTimeout(copo, s * 250);
     setInterval(copo, 450);
 
-    // ---------- Música: instrumental de navidad ----------
-    var audioLocal = new Audio('audio/musica-navidad.mp3');
+    // ---------- Música: Mrs Magic - Strawberry Guy ----------
+    var audioLocal = new Audio('audio/cancion.mp3');
     audioLocal.loop = true;
     var ytPlayer = null, ytListo = false, usandoYT = false;
 
